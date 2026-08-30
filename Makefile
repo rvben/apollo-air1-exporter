@@ -1,4 +1,5 @@
-.PHONY: build test lint fmt clean docker-build docker-buildx docker-push docker-push-ghcr run gh-secrets release release-patch release-minor release-major help
+.PHONY: build test lint fmt clean docker-build docker-buildx docker-push docker-push-ghcr run gh-secrets release \
+        release-patch release-minor release-major help check
 
 # Build the project
 build:
@@ -112,7 +113,7 @@ release:
 	fi
 	@echo "Preparing release $$VERSION..."
 	@echo "1. Running checks..."
-	@make check
+	@$(MAKE) check
 	@echo "2. Updating version in Cargo.toml..."
 	@VERSION_NUM=$$(echo $$VERSION | sed 's/^v//') && \
 		sed -i.bak "s/^version = \".*\"/version = \"$$VERSION_NUM\"/" Cargo.toml && \
