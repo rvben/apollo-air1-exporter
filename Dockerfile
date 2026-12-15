@@ -5,7 +5,7 @@
 #   cargo build --release
 #   docker build -f Dockerfile -t apollo-air1-exporter target/release/
 
-FROM alpine:3.24
+FROM alpine:3.25
 
 # OCI labels for GitHub Container Registry
 LABEL org.opencontainers.image.source=https://github.com/rvben/apollo-air1-exporter
