@@ -8,6 +8,7 @@ use axum::{Router, routing::get};
 use clap::Parser;
 use std::collections::HashMap;
 use std::sync::Arc;
+use std::time::Duration;
 use tokio::sync::{Mutex, RwLock};
 use tokio::time::interval;
 use tracing::{debug, error, info, warn};
@@ -43,28 +44,16 @@ async fn main() -> Result<()> {
     let metrics = Arc::new(Metrics::new()?);
     let shared_metrics: SharedMetrics = Arc::new(RwLock::new(String::new()));
 
-    // Initialize device clients
-    let device_clients: DeviceClients = Arc::new(Mutex::new(HashMap::new()));
-
-    // Setup initial devices
-    for (host, name) in config.get_device_names() {
-        let client = ApolloClient::new(host.clone(), config.http_timeout_duration())?;
-
-        // Test connection
-        match client.test_connection().await {
-            Ok(true) => {
-                info!("Added device: {} at {}", name, host);
-                let mut clients = device_clients.lock().await;
-                clients.insert(host, (client, name));
-            }
-            Ok(false) => {
-                warn!("Device {} at {} is not responding", name, host);
-            }
-            Err(e) => {
-                warn!("Failed to connect to device {} at {}: {}", name, host, e);
-            }
-        }
-    }
+    // Every configured device is polled, reachable at startup or not, so one
+    // that is down reports apollo_air1_device_up 0 and recovers on its own.
+    let device_clients: DeviceClients = Arc::new(Mutex::new(
+        register_devices(
+            config.get_device_names(),
+            config.http_timeout_duration(),
+            &metrics,
+        )
+        .await?,
+    ));
 
     // Start polling task
     let poll_metrics = metrics.clone();
@@ -134,6 +123,38 @@ async fn main() -> Result<()> {
     Ok(())
 }
 
+/// Creates a client for every configured device and marks the ones that do
+/// not answer the startup probe as down; the poll loop keeps retrying them.
+async fn register_devices(
+    devices: Vec<(String, String)>,
+    timeout: Duration,
+    metrics: &Metrics,
+) -> Result<HashMap<String, (ApolloClient, String)>> {
+    let mut clients = HashMap::new();
+    for (host, name) in devices {
+        let client = ApolloClient::new(host.clone(), timeout)?;
+        match client.test_connection().await {
+            Ok(true) => info!("Added device: {} at {}", name, host),
+            Ok(false) => {
+                warn!(
+                    "Device {} at {} is not responding; polling it anyway",
+                    name, host
+                );
+                metrics.mark_device_down(&name, &host);
+            }
+            Err(e) => {
+                warn!(
+                    "Failed to connect to device {} at {}: {}; polling it anyway",
+                    name, host, e
+                );
+                metrics.mark_device_down(&name, &host);
+            }
+        }
+        clients.insert(host, (client, name));
+    }
+    Ok(clients)
+}
+
 async fn metrics_handler(
     axum::extract::State(metrics): axum::extract::State<SharedMetrics>,
 ) -> String {
@@ -169,6 +190,31 @@ mod tests {
             .route("/health", get(health_handler))
             .route("/", get(root_handler))
             .with_state(shared_metrics)
+    }
+
+    #[tokio::test]
+    async fn unreachable_device_is_polled_and_reported_down() {
+        let metrics = Metrics::new().unwrap();
+        // Port 9 (discard) on loopback refuses the connection at once.
+        let host = "http://127.0.0.1:9".to_string();
+        let clients = register_devices(
+            vec![(host.clone(), "Bedroom".to_string())],
+            Duration::from_secs(1),
+            &metrics,
+        )
+        .await
+        .unwrap();
+
+        assert!(
+            clients.contains_key(&host),
+            "an unreachable device must stay in the poll set"
+        );
+        let output = metrics.gather().unwrap();
+        assert!(
+            output
+                .contains(r#"apollo_air1_device_up{device="Bedroom",host="http://127.0.0.1:9"} 0"#),
+            "an unreachable device must report device_up 0:\n{output}"
+        );
     }
 
     #[tokio::test]

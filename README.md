@@ -12,7 +12,7 @@ A Prometheus exporter for Apollo Air-1 air quality monitors (ESPHome-based devic
 - Exports air quality metrics from Apollo Air-1 devices
 - Supports multiple devices with configurable names
 - Auto-discovery of available sensors
-- Graceful handling of offline devices
+- Offline devices report `apollo_air1_device_up 0` and expose no stale readings; a device that is down at startup is still polled and recovers on its own
 
 ## Metrics
 
