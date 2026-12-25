@@ -9,7 +9,7 @@ services:
     ports:
       - "9926:9926"
     environment:
-      - APOLLO_HOSTS=http://192.168.1.100,http://192.168.1.101
+      - APOLLO_HOSTS=http://192.0.2.100,http://192.0.2.101
       - APOLLO_NAMES=Living Room,Bedroom
       - APOLLO_POLL_INTERVAL=30
       - APOLLO_LOG_LEVEL=info

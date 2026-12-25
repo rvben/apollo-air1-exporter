@@ -90,14 +90,14 @@ docker-push-ghcr:
 
 # Run locally
 run:
-	APOLLO_HOSTS="http://10.10.20.13,http://10.10.20.58" \
+	APOLLO_HOSTS="http://198.51.100.13,http://198.51.100.58" \
 	APOLLO_NAMES="Living Room,Master Bedroom" \
 	cargo run
 
 # Run with debug logging
 run-debug:
 	RUST_LOG=debug \
-	APOLLO_HOSTS="http://10.10.20.13,http://10.10.20.58" \
+	APOLLO_HOSTS="http://198.51.100.13,http://198.51.100.58" \
 	APOLLO_NAMES="Living Room,Master Bedroom" \
 	cargo run
 

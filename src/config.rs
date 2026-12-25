@@ -4,7 +4,7 @@ use std::time::Duration;
 #[derive(Parser, Debug, Clone)]
 #[command(author, version, about, long_about = None)]
 pub struct Config {
-    /// Comma-separated list of Apollo Air-1 device URLs (e.g., http://192.168.1.100,http://192.168.1.101)
+    /// Comma-separated list of Apollo Air-1 device URLs (e.g., http://192.0.2.100,http://192.0.2.101)
     #[arg(long, env = "APOLLO_HOSTS", value_delimiter = ',', required = true)]
     pub hosts: Vec<String>,
 
@@ -83,7 +83,7 @@ mod tests {
     #[test]
     fn test_metrics_bind_address() {
         let config = Config {
-            hosts: vec!["http://192.168.1.100".to_string()],
+            hosts: vec!["http://192.0.2.100".to_string()],
             names: None,
             port: 9926,
             bind: "0.0.0.0".to_string(),
@@ -98,7 +98,7 @@ mod tests {
     #[test]
     fn test_durations() {
         let config = Config {
-            hosts: vec!["http://192.168.1.100".to_string()],
+            hosts: vec!["http://192.0.2.100".to_string()],
             names: None,
             port: 9926,
             bind: "0.0.0.0".to_string(),
@@ -115,8 +115,8 @@ mod tests {
     fn test_get_device_names() {
         let config_with_names = Config {
             hosts: vec![
-                "http://192.168.1.100".to_string(),
-                "http://192.168.1.101:8080".to_string(),
+                "http://192.0.2.100".to_string(),
+                "http://192.0.2.101:8080".to_string(),
             ],
             names: Some(vec!["Living Room".to_string(), "Bedroom".to_string()]),
             port: 9926,
@@ -130,22 +130,16 @@ mod tests {
         assert_eq!(names.len(), 2);
         assert_eq!(
             names[0],
-            (
-                "http://192.168.1.100".to_string(),
-                "Living Room".to_string()
-            )
+            ("http://192.0.2.100".to_string(), "Living Room".to_string())
         );
         assert_eq!(
             names[1],
-            (
-                "http://192.168.1.101:8080".to_string(),
-                "Bedroom".to_string()
-            )
+            ("http://192.0.2.101:8080".to_string(), "Bedroom".to_string())
         );
 
         let config_without_names = Config {
             hosts: vec![
-                "http://192.168.1.100".to_string(),
+                "http://192.0.2.100".to_string(),
                 "https://apollo.local".to_string(),
             ],
             names: None,
@@ -160,10 +154,7 @@ mod tests {
         assert_eq!(names.len(), 2);
         assert_eq!(
             names[0],
-            (
-                "http://192.168.1.100".to_string(),
-                "192.168.1.100".to_string()
-            )
+            ("http://192.0.2.100".to_string(), "192.0.2.100".to_string())
         );
         assert_eq!(
             names[1],
@@ -176,10 +167,10 @@ mod tests {
 
     #[test]
     fn test_extract_device_name() {
-        assert_eq!(extract_device_name("http://192.168.1.100"), "192.168.1.100");
+        assert_eq!(extract_device_name("http://192.0.2.100"), "192.0.2.100");
         assert_eq!(
-            extract_device_name("http://192.168.1.100:8080"),
-            "192.168.1.100"
+            extract_device_name("http://192.0.2.100:8080"),
+            "192.0.2.100"
         );
         assert_eq!(extract_device_name("https://apollo.local"), "apollo.local");
         assert_eq!(extract_device_name("apollo.local"), "apollo.local");

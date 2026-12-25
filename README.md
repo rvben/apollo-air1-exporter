@@ -48,7 +48,7 @@ All metrics include `device` and `host` labels for identification.
 
 The exporter is configured via environment variables:
 
-- `APOLLO_HOSTS` (required) - Comma-separated list of device URLs (e.g., `http://192.168.1.100,http://192.168.1.101`)
+- `APOLLO_HOSTS` (required) - Comma-separated list of device URLs (e.g., `http://192.0.2.100,http://192.0.2.101`)
 - `APOLLO_NAMES` (optional) - Comma-separated list of device names (same order as hosts)
 - `APOLLO_EXPORTER_PORT` (default: 9926) - Port to expose metrics on
 - `APOLLO_EXPORTER_BIND` (default: 0.0.0.0) - Bind address for metrics server
@@ -72,7 +72,7 @@ Run with Docker:
 docker run -d \
   --name apollo-air1-exporter \
   -p 9926:9926 \
-  -e APOLLO_HOSTS="http://192.168.1.100,http://192.168.1.101" \
+  -e APOLLO_HOSTS="http://192.0.2.100,http://192.0.2.101" \
   -e APOLLO_NAMES="Living Room,Bedroom" \
   rvben/apollo-air1-exporter:latest
 ```
@@ -89,10 +89,10 @@ cargo build --release
 
 ```bash
 # Single device
-APOLLO_HOSTS="http://192.168.1.100" ./target/release/apollo-air1-exporter
+APOLLO_HOSTS="http://192.0.2.100" ./target/release/apollo-air1-exporter
 
 # Multiple devices with names
-APOLLO_HOSTS="http://192.168.1.100,http://192.168.1.101" \
+APOLLO_HOSTS="http://192.0.2.100,http://192.0.2.101" \
 APOLLO_NAMES="Living Room,Bedroom" \
 ./target/release/apollo-air1-exporter
 ```
@@ -107,7 +107,7 @@ services:
     ports:
       - "9926:9926"
     environment:
-      - APOLLO_HOSTS=http://192.168.1.100,http://192.168.1.101
+      - APOLLO_HOSTS=http://192.0.2.100,http://192.0.2.101
       - APOLLO_NAMES=Living Room,Bedroom
       - APOLLO_POLL_INTERVAL=30
       - APOLLO_LOG_LEVEL=info

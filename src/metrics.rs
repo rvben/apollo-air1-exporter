@@ -636,7 +636,7 @@ mod tests {
             device_name: "Test Device".to_string(),
         };
 
-        metrics.update_device("192.168.1.100", &status).unwrap();
+        metrics.update_device("192.0.2.100", &status).unwrap();
 
         let output = metrics.gather().unwrap();
         assert!(output.contains("apollo_air1_device_up"));
@@ -756,7 +756,7 @@ mod tests {
     fn test_device_down_marking() {
         let metrics = Metrics::new().unwrap();
 
-        metrics.mark_device_down("Test Device", "192.168.1.100");
+        metrics.mark_device_down("Test Device", "192.0.2.100");
 
         let output = metrics.gather().unwrap();
         assert!(output.contains("apollo_air1_device_up"));
@@ -793,7 +793,7 @@ mod tests {
             device_name: "Test Device".to_string(),
         };
 
-        metrics.update_device("192.168.1.100", &status).unwrap();
+        metrics.update_device("192.0.2.100", &status).unwrap();
 
         let output = metrics.gather().unwrap();
         // Check overall AQI metric (71 with 2024 EPA breakpoints)
@@ -830,7 +830,7 @@ mod tests {
             device_name: "Test Device".to_string(),
         };
 
-        metrics.update_device("192.168.1.100", &status).unwrap();
+        metrics.update_device("192.0.2.100", &status).unwrap();
 
         let output = metrics.gather().unwrap();
         assert!(output.contains("category=\"Good\""));
@@ -850,7 +850,7 @@ mod tests {
             device_name: "Test Device".to_string(),
         };
 
-        metrics.update_device("192.168.1.100", &status).unwrap();
+        metrics.update_device("192.0.2.100", &status).unwrap();
 
         let output = metrics.gather().unwrap();
         // Should have Moderate, should NOT have Good anymore
