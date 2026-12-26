@@ -1,5 +1,5 @@
 .PHONY: build test lint fmt clean docker-build docker-buildx docker-push docker-push-ghcr run gh-secrets \
-        release-patch release-minor release-major help check msrv
+        release-patch release-minor release-major help check ci-deps msrv
 
 # Minimum supported Rust version, read from Cargo.toml.
 MSRV := $(shell sed -n 's/^rust-version = "\(.*\)"/\1/p' Cargo.toml)
@@ -161,3 +161,9 @@ release-major:
 # Check that the crate builds with the declared minimum supported Rust version.
 msrv:
 	cargo +$(MSRV) check --locked --all-targets
+
+# Prepare a fresh Ubuntu CI runner: the pinned toolchain from
+# rust-toolchain.toml and the musl linker for the static release binary.
+ci-deps:
+	rustup toolchain install
+	sudo apt-get update && sudo apt-get install -y musl-tools
