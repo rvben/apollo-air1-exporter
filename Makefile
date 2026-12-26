@@ -1,5 +1,8 @@
 .PHONY: build test lint fmt clean docker-build docker-buildx docker-push docker-push-ghcr run gh-secrets \
-        release-patch release-minor release-major help check
+        release-patch release-minor release-major help check msrv
+
+# Minimum supported Rust version, read from Cargo.toml.
+MSRV := $(shell sed -n 's/^rust-version = "\(.*\)"/\1/p' Cargo.toml)
 
 # Build the project
 build:
@@ -154,3 +157,7 @@ release-minor:
 
 release-major:
 	vership bump major
+
+# Check that the crate builds with the declared minimum supported Rust version.
+msrv:
+	cargo +$(MSRV) check --locked --all-targets
